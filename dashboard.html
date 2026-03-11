@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Smart Student Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+margin:40px;
+}
+
+table{
+border-collapse:collapse;
+width:80%;
+margin-bottom:40px;
+}
+
+th,td{
+border:1px solid gray;
+padding:10px;
+text-align:center;
+}
+
+button{
+padding:5px 10px;
+cursor:pointer;
+background:red;
+color:white;
+border:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Smart Student Dashboard</h2>
+
+<h3>Total Students : <span id="count"></span></h3>
+
+<table>
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Roll</th>
+<th>Email</th>
+<th>Course</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="studentTable"></tbody>
+
+</table>
+
+<h2>Course Analytics</h2>
+
+<canvas id="courseChart"></canvas>
+
+<br><br>
+
+<a href="index.html">Add Student</a>
+
+<script>
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+
+let table = document.getElementById("studentTable");
+
+document.getElementById("count").textContent = students.length;
+
+students.forEach(function(student,index){
+
+let row = `
+<tr>
+<td>${student.name}</td>
+<td>${student.roll}</td>
+<td>${student.email}</td>
+<td>${student.course}</td>
+
+<td>
+<button onclick="deleteStudent(${index})">Delete</button>
+</td>
+
+</tr>
+`;
+
+table.innerHTML += row;
+
+});
+
+function deleteStudent(index){
+
+if(confirm("Delete this student?")){
+
+students.splice(index,1);
+
+localStorage.setItem("students",JSON.stringify(students));
+
+location.reload();
+
+}
+
+}
+
+let bsc=0;
+let bca=0;
+let btech=0;
+let mca=0;
+
+students.forEach(function(s){
+
+if(s.course=="BSc") bsc++;
+if(s.course=="BCA") bca++;
+if(s.course=="B.Tech") btech++;
+if(s.course=="MCA") mca++;
+
+});
+
+let ctx=document.getElementById("courseChart");
+
+new Chart(ctx,{
+
+type:"bar",
+
+data:{
+labels:["BSc","BCA","B.Tech","MCA"],
+
+datasets:[{
+label:"Students per Course",
+data:[bsc,bca,btech,mca]
+}]
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
